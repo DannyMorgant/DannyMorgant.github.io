@@ -1,212 +1,192 @@
 <!DOCTYPE html>
 <html lang="fr">
-<link rel="stylesheet" href="style.css">
 <head>
-    <meta charset="UTF-8">
-    <title>Organisation Vacances</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            max-width: 900px;
-        }
-        h1, h2 {
-            border-bottom: 1px solid #ccc;
-            padding-bottom: 5px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-        th, td {
-            border: 1px solid #ccc;
-            padding: 8px;
-            text-align: center;
-        }
-        th {
-            background-color: #f0f0f0;
-        }
-        .section {
-            margin-bottom: 40px;
-        }
-        .proposition {
-            border: 1px solid #ccc;
-            padding: 10px;
-            margin-bottom: 15px;
-        }
-        .price {
-            font-weight: bold;
-            color: #2a7;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Randomizer OdV DBT</title>
+<style>
+  :root {
+    --bg: #f5f3ee; --card: #ffffff; --text: #1d1b16; --muted: #6b665b;
+    --accent: #8a3b12; --accent-text: #ffffff; --border: #ddd8cb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17150f; --card: #24211a; --text: #f1ede2; --muted: #a39d8d;
+      --accent: #d9803f; --accent-text: #1a1209; --border: #3a352a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, sans-serif; line-height: 1.4;
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin-bottom: 14px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+  .row label { font-size: 1rem; }
+  .stepper { display: flex; align-items: center; gap: 12px; }
+  .stepper button {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 1.3rem; cursor: pointer;
+  }
+  .stepper span { min-width: 24px; text-align: center; font-weight: 600; font-size: 1.1rem; }
+  #go {
+    width: 100%; padding: 16px; font-size: 1.1rem; font-weight: 600;
+    border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text);
+    cursor: pointer; margin-bottom: 14px;
+  }
+  h2 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+  ul { margin: 0; padding-left: 20px; }
+  li { padding: 2px 0; font-size: 1.05rem; }
+  .err { color: #c0392b; font-weight: 600; }
+  details summary { cursor: pointer; font-weight: 600; }
+  textarea {
+    width: 100%; min-height: 140px; margin-top: 8px; padding: 8px; font: inherit;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .hint { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
+</style>
 </head>
 <body>
-
-    <h1>Organisation des Vacances</h1>
-
-    <!-- Tableau participants -->
-    <div class="section">
-        <h2>Participants</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Qui ?</th>
-                    <th>Adultes</th>
-                    <th>Enfants</th>
-                    <th>Statut</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Danny</td>
-                    <td>1</td>
-                    <td>0</td>
-                    <td>Confirmé, pas d'attente</td>
-                </tr>
-                <tr>
-                    <td>Laure</td>
-                    <td>2</td>
-                    <td>0</td>
-                    <td>Confirmé, pas d'attente</td>
-                </tr>
-                <tr>
-                    <td>Toinou</td>
-                    <td>1</td>
-                    <td>0</td>
-                    <td>Confirmé, pas d'attente</td>
-                </tr>
-                <tr>
-                    <td>Alex</td>
-                    <td>1</td>
-                    <td>0</td>
-                    <td>Confirmé, pas d'attente</td>
-                </tr>
-                <tr>
-                    <td>Vince</td>
-                    <td>0.5</td>
-                    <td>0</td>
-                    <td>Ne viendra qu'un week-end, pas d'attente</td>
-                </tr>
-                <tr>
-                    <td>Guillaume</td>
-                    <td>1</td>
-                    <td>0</td>
-                    <td>Confirmé, pas d'attente</td>
-                </tr>
-                <tr>
-                    <td>Anaïs</td>
-                    <td>0</td>
-                    <td>0</td>
-                    <td>Ne vient pas, pas d'attente</td>
-                </tr>
-                <tr>
-                    <td>Martin</td>
-                    <td>1</td>
-                    <td>0</td>
-                    <td>Confirmé, pas d'attente</td>
-                </tr>
-            </tbody>
-        </table>
+<main>
+  <h1>🎲 Randomizer OdV DBT</h1>
+ 
+  <div class="card">
+    <div class="row">
+      <label>Joueurs</label>
+      <div class="stepper">
+        <button data-k="players" data-d="-1" aria-label="Moins de joueurs">−</button>
+        <span id="players">2</span>
+        <button data-k="players" data-d="1" aria-label="Plus de joueurs">+</button>
+      </div>
     </div>
-
-    <!-- Section décidé -->
-    <div class="section">
-        <h2>Décidé</h2>
-        <ul>
-            <li>Date : 2° semaine d'août. Du vendredi au vendredi.</li>
-            <li>7 Présents: Laure (2), Antoine (1), Alex (1), Martin (1), Guillaume (1), Danny (1)</li>
-        </ul>
+    <div class="row">
+      <label>Choix de héros / joueur</label>
+      <div class="stepper">
+        <button data-k="choices" data-d="-1" aria-label="Moins de choix">−</button>
+        <span id="choices">3</span>
+        <button data-k="choices" data-d="1" aria-label="Plus de choix">+</button>
+      </div>
     </div>
-
-    <!-- Section infos -->
-    <div class="section">
-        <h2>Infos - Questions</h2>
-        <ul>
-            <li>Destination : non décidé</li>
-            <li>Prix : Voir propositions ci-dessous. Cela semble être aux alentours de 200-250€/personne.</li>
-            <li>7 présents, mais Vince va venir sur un week-end. Si on a le choix entre deux locations autant en prendre une qui permet d'accueillir sur une/deux nuits.</li>
-        </ul>
+    <div class="row">
+      <label>Boss</label>
+      <div class="stepper">
+        <button data-k="bosses" data-d="-1" aria-label="Moins de boss">−</button>
+        <span id="bosses">1</span>
+        <button data-k="bosses" data-d="1" aria-label="Plus de boss">+</button>
+      </div>
     </div>
-
-    <!-- Section propositions -->
-    <div class="section">
-        <h2>Propositions</h2>
-
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.com/rooms/20569974?adults=7&check_in=2026-08-07&check_out=2026-08-14&guests=11&search_mode=regular_search&photo_id=362122756&source_impression_id=p3_1777645570_P3yDL_CO_RYF3xV4&previous_page_section_name=1000&federated_search_id=482e1170-1191-4c60-8af5-02f1a948f389" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>1) Description :</strong>Maison campagne les Bardilles. 3km de Sarlat, maison campagne avec grand terrain çà a lair tranquille. Pas de piscine/ping/pétanque. Dispo du 8 au 15.</p>
-            <p class="price">Prix : 1544€ soit 220€/pers</p>
-        </div>
-
-
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.com/rooms/18751999?adults=7&check_in=2026-08-07&check_out=2026-08-14&search_mode=regular_search&amenities%5B%5D=7&photo_id=763247242&source_impression_id=p3_1777662223_P3hTKhwAkI4okKGN&previous_page_section_name=1000&federated_search_id=2a643c5f-8ec4-4a8e-9b9c-d03ad6410097" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>2) Description :</strong>Gite à Gauriaguet. Piscine, table de ping, salle de sport. 5 places, 7 avec le canapé/lit. dispo du 8 au 15.</p>
-            <p class="price">Prix : 2133€ soit 304€/pers</p>
-        </div>
-
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.fr/rooms/838958893606681070?unique_share_id=7041dc4a-0531-41f9-a8a7-b85c4704151c&viralityEntryPoint=1&s=76&source_impression_id=p3_1776947065_P3ifHa33l2X7azSL&check_in=2026-08-07&guests=7&adults=7&check_out=2026-08-14" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>3) Description :</strong>Villa à Coly-Saint-Amand. Pas de piscine mais baignade dans la rivière apparemment. Dispo du 9 au 14.</p>
-            <p class="price">Prix : 1837€ soit 262€/pers</p>
-        </div>
-
-
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.fr/rooms/13920575?unique_share_id=4622a124-85b6-432a-95b7-e2aa41254dc1&viralityEntryPoint=1&s=76&source_impression_id=p3_1776946998_P3jO57-8d5-PYOLJ&guests=11&adults=11&check_in=2026-08-01&check_out=2026-08-08" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>4) Description :</strong>Maison de campagne à Doissat. 5 chambres 7 lits donc on est ok. Pas de piscine mais salle de billard.</p>
-            <p class="price">Prix : 1948€ soit 278€/pers</p>
-        </div>
-
-
-        
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.fr/rooms/1168739019711787194?unique_share_id=e89b4d5c-3d25-44f7-b135-9b3e6c32703d&viralityEntryPoint=1&s=76&source_impression_id=p3_1777315718_P3VaOA-0zDKNuTUJ&guests=10&adults=10&check_in=2026-08-07&check_out=2026-08-14" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>5) Description :</strong>Gite à Léobard. Piscine et terrain de pétanque. Séparé en 3 gites de 2 chambres chacun. Dispo du 9 au 15.</p>
-            <p class="price">Prix : 1712€ soit 244€/pers, ou 1463€ (209€/pers) du 9 au 14.</p>
-        </div>
-
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.fr/rooms/1202065238372053642?unique_share_id=5221c734-7027-4575-ba5d-8a0947adcd03&viralityEntryPoint=1&s=76&source_impression_id=p3_1777315721_P3UAdI6-GyWu7PYd&guests=10&adults=10&check_in=2026-08-07&check_out=2026-08-14" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>6) Description :</strong>Gite les Sarcelles, Villéréal. Piscine hors sol à l'arrière de la maison. Dispo du 10 au 16.</p>
-            <p class="price">Prix : 2039€ soit 291€/pers</p>
-        </div>
-
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.fr/rooms/43347616?unique_share_id=e337d11c-b115-4f41-b21a-13cfac71feae&viralityEntryPoint=1&s=76&source_impression_id=p3_1781550399_P3qs0N2rv3kYG4fm&check_in=2026-08-07&guests=7&adults=7&check_out=2026-08-14" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>7) Description :</strong>Maison à Terrou, piscine pas loin mais publique, jacuzzi. Dispo du 7 au 14.</p>
-            <p class="price">Prix : 1774€ soit 253€/pers</p>
-        </div>
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.fr/rooms/48951322?adults=8&check_in=2026-08-07&check_out=2026-08-14&search_mode=regular_search&children=0&infants=0&pets=0&photo_id=1895912982&source_impression_id=p3_1781451505_P3Zdlb_wfj-lzi2w&previous_page_section_name=1000&federated_search_id=73228274-917b-417c-b72d-2b24d63a5f62" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>8) Description :</strong>Gite à la ferme. dispo du 7 au 14. </p>
-            <p class="price">Prix : 1786€ soit 255€/pers</p>
-        </div>
-        <div class="proposition">
-            <p><strong>Lien :</strong> 
-                <a href="https://www.airbnb.fr/rooms/914431190451593390?unique_share_id=1d3f384e-901d-4a31-9398-c4e7095eb58b&viralityEntryPoint=1&s=76&source_impression_id=p3_1781550403_P3gcJaBeDQeKbIn5&check_in=2026-08-07&guests=7&adults=7&check_out=2026-08-14" target="_blank">Voir l'offre</a>
-            </p>
-            <p><strong>9) Description :</strong>Logement à riaudura (Espagne). Dispo du 7 au 14. Piscine</p>
-            <p class="price">Prix : 1883€ soit 269€/pers</p>
-        </div>
-    </div>
-
+  </div>
+ 
+  <button id="go">Tirer au sort</button>
+  <div id="result"></div>
+ 
+  <div class="card">
+    <details>
+      <summary>Modifier les listes</summary>
+      <p class="hint">Un nom par ligne. Les modifications sont gardées sur cet appareil.</p>
+      <h2 style="margin-top:12px">Héros</h2>
+      <textarea id="heroesList"></textarea>
+      <h2 style="margin-top:12px">Boss</h2>
+      <textarea id="bossesList"></textarea>
+    </details>
+  </div>
+</main>
+ 
+<script>
+const DEFAULT_HEROES = [
+  "Chamane", "Barbare", "Pyromancien", "Chevalier", "Assassin",
+  "Aventurier", "Bardesse", "Brigand", "Briseur de hordes",
+  "Champion des illuminés", "Erudit", "Guérisseur", "Luminastra",
+  "Magicien", "Scelleur"
+];
+const DEFAULT_BOSSES = [
+  "L'Eclat des abysses", "Le roi Uraïs", "La Grande Prêtresse",
+  "L'Âme du chasseur calciné", "Talman, l'apprenti de l'Ordre"
+];
+ 
+const state = { players: 2, choices: 3, bosses: 1 };
+ 
+// Stockage local (protégé par try/catch)
+function load(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  } catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+ 
+Object.assign(state, load("odv-state", {}));
+const heroesEl = document.getElementById("heroesList");
+const bossesEl = document.getElementById("bossesList");
+heroesEl.value = load("odv-heroes", DEFAULT_HEROES).join("\n");
+bossesEl.value = load("odv-bosses", DEFAULT_BOSSES).join("\n");
+ 
+const parseList = el => el.value.split("\n").map(s => s.trim()).filter(Boolean);
+ 
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+ 
+function render() {
+  for (const k of Object.keys(state)) document.getElementById(k).textContent = state[k];
+  save("odv-state", state);
+}
+ 
+document.querySelectorAll(".stepper button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const k = btn.dataset.k, d = Number(btn.dataset.d);
+    const min = 1;
+    state[k] = Math.max(min, state[k] + d);
+    render();
+  });
+});
+ 
+[heroesEl, bossesEl].forEach(el => el.addEventListener("input", () => {
+  save("odv-heroes", parseList(heroesEl));
+  save("odv-bosses", parseList(bossesEl));
+}));
+ 
+function esc(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+ 
+document.getElementById("go").addEventListener("click", () => {
+  const heroes = shuffle(parseList(heroesEl));
+  const bosses = shuffle(parseList(bossesEl));
+  const out = document.getElementById("result");
+  const needed = state.players * state.choices;
+  const errors = [];
+  if (needed > heroes.length) errors.push(`Il faut ${needed} héros, mais la liste n'en contient que ${heroes.length}.`);
+  if (state.bosses > bosses.length) errors.push(`Il faut ${state.bosses} boss, mais la liste n'en contient que ${bosses.length}.`);
+  if (errors.length) {
+    out.innerHTML = `<div class="card err">${errors.map(esc).join("<br>")}</div>`;
+    return;
+  }
+ 
+  let html = `<div class="card"><h2>${state.bosses === 1 ? "Boss" : "Boss"}</h2><ul>` +
+    bosses.slice(0, state.bosses).map(b => `<li>${esc(b)}</li>`).join("") + `</ul></div>`;
+ 
+  for (let p = 0; p < state.players; p++) {
+    const slice = heroes.slice(p * state.choices, (p + 1) * state.choices);
+    html += `<div class="card"><h2>Héros possibles pour joueur ${p + 1}</h2><ul>` +
+      slice.map(h => `<li>${esc(h)}</li>`).join("") + `</ul></div>`;
+  }
+  out.innerHTML = html;
+});
+ 
+render();
+</script>
 </body>
 </html>
