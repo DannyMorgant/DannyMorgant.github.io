@@ -34,6 +34,8 @@
     background: var(--bg); color: var(--text); font-size: 1.3rem; cursor: pointer;
   }
   .stepper span { min-width: 24px; text-align: center; font-weight: 600; font-size: 1.1rem; }
+  .ext { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 1rem; cursor: pointer; }
+  .ext input { width: 24px; height: 24px; accent-color: var(--accent); flex-shrink: 0; }
   #go {
     width: 100%; padding: 16px; font-size: 1.1rem; font-weight: 600;
     border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text);
@@ -43,18 +45,13 @@
   ul { margin: 0; padding-left: 20px; }
   li { padding: 2px 0; font-size: 1.05rem; }
   .err { color: #c0392b; font-weight: 600; }
-  details summary { cursor: pointer; font-weight: 600; }
-  textarea {
-    width: 100%; min-height: 140px; margin-top: 8px; padding: 8px; font: inherit;
-    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
-  }
-  .hint { color: var(--muted); font-size: .85rem; margin: 4px 0 0; }
+  .pool { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>🎲 Randomizer OdV DBT</h1>
- 
+
   <div class="card">
     <div class="row">
       <label>Joueurs</label>
@@ -81,37 +78,46 @@
       </div>
     </div>
   </div>
- 
+
+  <div class="card">
+    <h2>Extensions</h2>
+    <div id="extensions"></div>
+    <p class="pool" id="pool"></p>
+  </div>
+
   <button id="go">Tirer au sort</button>
   <div id="result"></div>
- 
-  <div class="card">
-    <details>
-      <summary>Modifier les listes</summary>
-      <p class="hint">Un nom par ligne. Les modifications sont gardées sur cet appareil.</p>
-      <h2 style="margin-top:12px">Héros</h2>
-      <textarea id="heroesList"></textarea>
-      <h2 style="margin-top:12px">Boss</h2>
-      <textarea id="bossesList"></textarea>
-    </details>
-  </div>
 </main>
- 
+
 <script>
-const DEFAULT_HEROES = [
-  "Chamane", "Barbare", "Pyromancien", "Chevalier", "Assassin",
-  "Aventurier", "Bardesse", "Brigand", "Briseur de hordes",
-  "Champion des illuminés", "Erudit", "Guérisseur", "Luminastra",
-  "Magicien", "Scelleur"
+const BASE = {
+  heroes: [
+    "Chamane", "Barbare", "Pyromancien", "Chevalier", "Assassin",
+    "Aventurier", "Bardesse", "Brigand", "Briseur de hordes",
+    "Champion des illuminés", "Erudit", "Guérisseur", "Luminastra",
+    "Magicien", "Scelleur"
+  ],
+  bosses: [
+    "L'Eclat des abysses", "Le roi Uraïs", "La Grande Prêtresse",
+    "L'Âme du chasseur calciné", "Talman, l'apprenti de l'Ordre"
+  ]
+};
+
+// Pour ajouter une extension : copier un bloc { ... } ci-dessous, changer id, name et les listes.
+const EXTENSIONS = [
+  {
+    id: "ext1",
+    name: "Extension 1 : Les membres de l'Ordre",
+    heroes: ["Forgeur", "Chasseur de l'Ordre", "Prodige de l'Ordre", "Illusionniste", "Paladin", "Eclaireur"],
+    bosses: ["Le héro d'Ementys", "La réponse des dieux"]
+  }
+  // , { id: "ext2", name: "Extension 2 : Les arts interdits", heroes: [], bosses: [] }
+  // , { id: "ext3", name: "Extension 3 : Les corrompus", heroes: [], bosses: [] }
+  // , { id: "ext4", name: "Extension 4 : Divine corruption", heroes: [], bosses: [] }
 ];
-const DEFAULT_BOSSES = [
-  "L'Eclat des abysses", "Le roi Uraïs", "La Grande Prêtresse",
-  "L'Âme du chasseur calciné", "Talman, l'apprenti de l'Ordre"
-];
- 
-const state = { players: 2, choices: 3, bosses: 1 };
- 
-// Stockage local (protégé par try/catch)
+
+const state = { players: 2, choices: 3, bosses: 1, ext: {} };
+
 function load(key, fallback) {
   try {
     const v = localStorage.getItem(key);
@@ -121,15 +127,24 @@ function load(key, fallback) {
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
 }
- 
-Object.assign(state, load("odv-state", {}));
-const heroesEl = document.getElementById("heroesList");
-const bossesEl = document.getElementById("bossesList");
-heroesEl.value = load("odv-heroes", DEFAULT_HEROES).join("\n");
-bossesEl.value = load("odv-bosses", DEFAULT_BOSSES).join("\n");
- 
-const parseList = el => el.value.split("\n").map(s => s.trim()).filter(Boolean);
- 
+
+const saved = load("odv-state-v2", {});
+for (const k of ["players", "choices", "bosses"]) {
+  if (Number.isInteger(saved[k]) && saved[k] >= 1) state[k] = saved[k];
+}
+if (saved.ext && typeof saved.ext === "object") state.ext = saved.ext;
+
+function pool() {
+  let heroes = [...BASE.heroes], bosses = [...BASE.bosses];
+  for (const e of EXTENSIONS) {
+    if (state.ext[e.id]) {
+      heroes = heroes.concat(e.heroes);
+      bosses = bosses.concat(e.bosses);
+    }
+  }
+  return { heroes, bosses };
+}
+
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -138,54 +153,66 @@ function shuffle(arr) {
   }
   return a;
 }
- 
-function render() {
-  for (const k of Object.keys(state)) document.getElementById(k).textContent = state[k];
-  save("odv-state", state);
-}
- 
-document.querySelectorAll(".stepper button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const k = btn.dataset.k, d = Number(btn.dataset.d);
-    const min = 1;
-    state[k] = Math.max(min, state[k] + d);
-    render();
-  });
-});
- 
-[heroesEl, bossesEl].forEach(el => el.addEventListener("input", () => {
-  save("odv-heroes", parseList(heroesEl));
-  save("odv-bosses", parseList(bossesEl));
-}));
- 
+
 function esc(s) {
   return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
- 
+
+function render() {
+  for (const k of ["players", "choices", "bosses"]) document.getElementById(k).textContent = state[k];
+  const p = pool();
+  document.getElementById("pool").textContent = `${p.heroes.length} héros et ${p.bosses.length} boss dans le tirage.`;
+  save("odv-state-v2", state);
+}
+
+// Cases à cocher des extensions
+const extBox = document.getElementById("extensions");
+EXTENSIONS.forEach(e => {
+  const label = document.createElement("label");
+  label.className = "ext";
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = !!state.ext[e.id];
+  cb.addEventListener("change", () => { state.ext[e.id] = cb.checked; render(); });
+  const span = document.createElement("span");
+  span.textContent = e.name;
+  label.append(cb, span);
+  extBox.appendChild(label);
+});
+
+document.querySelectorAll(".stepper button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const k = btn.dataset.k, d = Number(btn.dataset.d);
+    state[k] = Math.max(1, state[k] + d);
+    render();
+  });
+});
+
 document.getElementById("go").addEventListener("click", () => {
-  const heroes = shuffle(parseList(heroesEl));
-  const bosses = shuffle(parseList(bossesEl));
+  const p = pool();
+  const heroes = shuffle(p.heroes);
+  const bosses = shuffle(p.bosses);
   const out = document.getElementById("result");
   const needed = state.players * state.choices;
   const errors = [];
-  if (needed > heroes.length) errors.push(`Il faut ${needed} héros, mais la liste n'en contient que ${heroes.length}.`);
-  if (state.bosses > bosses.length) errors.push(`Il faut ${state.bosses} boss, mais la liste n'en contient que ${bosses.length}.`);
+  if (needed > heroes.length) errors.push(`Il faut ${needed} héros, mais le tirage n'en contient que ${heroes.length}.`);
+  if (state.bosses > bosses.length) errors.push(`Il faut ${state.bosses} boss, mais le tirage n'en contient que ${bosses.length}.`);
   if (errors.length) {
     out.innerHTML = `<div class="card err">${errors.map(esc).join("<br>")}</div>`;
     return;
   }
- 
-  let html = `<div class="card"><h2>${state.bosses === 1 ? "Boss" : "Boss"}</h2><ul>` +
+
+  let html = `<div class="card"><h2>Boss</h2><ul>` +
     bosses.slice(0, state.bosses).map(b => `<li>${esc(b)}</li>`).join("") + `</ul></div>`;
- 
-  for (let p = 0; p < state.players; p++) {
-    const slice = heroes.slice(p * state.choices, (p + 1) * state.choices);
-    html += `<div class="card"><h2>Héros possibles pour joueur ${p + 1}</h2><ul>` +
+
+  for (let i = 0; i < state.players; i++) {
+    const slice = heroes.slice(i * state.choices, (i + 1) * state.choices);
+    html += `<div class="card"><h2>Héros possibles pour joueur ${i + 1}</h2><ul>` +
       slice.map(h => `<li>${esc(h)}</li>`).join("") + `</ul></div>`;
   }
   out.innerHTML = html;
 });
- 
+
 render();
 </script>
 </body>
