@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Randomizer OdV DBT</title>
+<title>Randomizers</title>
 <style>
   :root {
     --bg: #f5f3ee; --card: #ffffff; --text: #1d1b16; --muted: #6b665b;
@@ -21,7 +21,12 @@
     font-family: system-ui, -apple-system, sans-serif; line-height: 1.4;
   }
   main { max-width: 520px; margin: 0 auto; }
-  h1 { font-size: 1.25rem; margin: 0 0 10px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .tabs button {
+    flex: 1; padding: 10px; font-size: 1rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--card); color: var(--muted);
+  }
+  .tabs button.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
   .card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 12px; padding: 8px 14px; margin-bottom: 10px;
@@ -34,11 +39,11 @@
     background: var(--bg); color: var(--text); font-size: 1.3rem; cursor: pointer;
   }
   .stepper span { min-width: 24px; text-align: center; font-weight: 600; font-size: 1.1rem; }
-  #extensions { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
-  #extensions:empty { display: none; }
+  .checks { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+  .checks:empty { display: none; }
   .ext { display: flex; align-items: center; gap: 12px; padding: 5px 0; font-size: 1rem; cursor: pointer; }
   .ext input { width: 24px; height: 24px; accent-color: var(--accent); flex-shrink: 0; }
-  #go {
+  .go {
     width: 100%; padding: 13px; font-size: 1.05rem; font-weight: 600;
     border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-text);
     cursor: pointer; margin-bottom: 10px;
@@ -46,46 +51,107 @@
   h2 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
   ul { margin: 0; padding-left: 20px; }
   li { padding: 2px 0; font-size: 1.05rem; }
+  .cost { color: var(--muted); font-size: .85rem; }
+  .note { color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
   .err { color: #c0392b; font-weight: 600; }
+  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>🎲 Randomizer OdV DBT</h1>
-
-  <div class="card">
-    <div class="row">
-      <label>Joueurs</label>
-      <div class="stepper">
-        <button data-k="players" data-d="-1" aria-label="Moins de joueurs">−</button>
-        <span id="players">2</span>
-        <button data-k="players" data-d="1" aria-label="Plus de joueurs">+</button>
-      </div>
-    </div>
-    <div class="row">
-      <label>Choix de héros / joueur</label>
-      <div class="stepper">
-        <button data-k="choices" data-d="-1" aria-label="Moins de choix">−</button>
-        <span id="choices">3</span>
-        <button data-k="choices" data-d="1" aria-label="Plus de choix">+</button>
-      </div>
-    </div>
-    <div class="row">
-      <label>Boss</label>
-      <div class="stepper">
-        <button data-k="bosses" data-d="-1" aria-label="Moins de boss">−</button>
-        <span id="bosses">1</span>
-        <button data-k="bosses" data-d="1" aria-label="Plus de boss">+</button>
-      </div>
-    </div>
-    <div id="extensions"></div>
+  <div class="tabs">
+    <button id="tabbtn-odv" data-tab="odv">OdV DBT</button>
+    <button id="tabbtn-ae" data-tab="ae">Aeon's End</button>
   </div>
 
-  <button id="go">Tirer au sort</button>
-  <div id="result"></div>
+  <!-- ================= OdV DBT ================= -->
+  <section id="tab-odv">
+    <div class="card">
+      <div class="row">
+        <label>Joueurs</label>
+        <div class="stepper">
+          <button data-k="players" data-d="-1" aria-label="Moins de joueurs">−</button>
+          <span id="players">2</span>
+          <button data-k="players" data-d="1" aria-label="Plus de joueurs">+</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Choix de héros / joueur</label>
+        <div class="stepper">
+          <button data-k="choices" data-d="-1" aria-label="Moins de choix">−</button>
+          <span id="choices">3</span>
+          <button data-k="choices" data-d="1" aria-label="Plus de choix">+</button>
+        </div>
+      </div>
+      <div class="row">
+        <label>Boss</label>
+        <div class="stepper">
+          <button data-k="bosses" data-d="-1" aria-label="Moins de boss">−</button>
+          <span id="bosses">1</span>
+          <button data-k="bosses" data-d="1" aria-label="Plus de boss">+</button>
+        </div>
+      </div>
+      <div id="extensions" class="checks"></div>
+    </div>
+    <button id="go" class="go">Tirer au sort</button>
+    <div id="result"></div>
+  </section>
+
+  <!-- ================= Aeon's End ================= -->
+  <section id="tab-ae" class="hidden">
+    <div class="card">
+      <div class="row" id="ae-players-row">
+        <label>Joueurs</label>
+        <div class="stepper">
+          <button id="ae-minus" aria-label="Moins de joueurs">−</button>
+          <span id="ae-players">2</span>
+          <button id="ae-plus" aria-label="Plus de joueurs">+</button>
+        </div>
+      </div>
+      <div id="ae-boxes" class="checks" style="border-top:0;margin-top:0;padding-top:0"></div>
+    </div>
+    <button id="ae-go" class="go">Tirer au sort</button>
+    <div id="ae-result"></div>
+  </section>
 </main>
 
 <script>
+/* ---------- Utilitaires communs ---------- */
+function load(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? JSON.parse(v) : fallback;
+  } catch (e) { return fallback; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- Onglets ---------- */
+function showTab(name) {
+  if (name !== "odv" && name !== "ae") name = "odv";
+  for (const t of ["odv", "ae"]) {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+    document.getElementById("tabbtn-" + t).classList.toggle("active", t === name);
+  }
+  save("rz-tab", name);
+}
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+/* =====================================================
+   OdV DBT
+   ===================================================== */
 const BASE = {
   heroes: [
     "Chamane", "Barbare", "Pyromancien", "Chevalier", "Assassin",
@@ -113,17 +179,6 @@ const EXTENSIONS = [
 ];
 
 const state = { players: 2, choices: 3, bosses: 1, ext: {} };
-
-function load(key, fallback) {
-  try {
-    const v = localStorage.getItem(key);
-    return v ? JSON.parse(v) : fallback;
-  } catch (e) { return fallback; }
-}
-function save(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-}
-
 const saved = load("odv-state-v2", {});
 for (const k of ["players", "choices", "bosses"]) {
   if (Number.isInteger(saved[k]) && saved[k] >= 1) state[k] = saved[k];
@@ -141,19 +196,6 @@ function pool() {
   return { heroes, bosses };
 }
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function esc(s) {
-  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
 function render() {
   for (const k of ["players", "choices", "bosses"]) document.getElementById(k).textContent = state[k];
   const p = pool();
@@ -161,7 +203,6 @@ function render() {
   save("odv-state-v2", state);
 }
 
-// Cases à cocher des extensions
 const extBox = document.getElementById("extensions");
 EXTENSIONS.forEach(e => {
   const label = document.createElement("label");
@@ -176,7 +217,7 @@ EXTENSIONS.forEach(e => {
   extBox.appendChild(label);
 });
 
-document.querySelectorAll(".stepper button").forEach(btn => {
+document.querySelectorAll("#tab-odv .stepper button").forEach(btn => {
   btn.addEventListener("click", () => {
     const k = btn.dataset.k, d = Number(btn.dataset.d);
     state[k] = Math.max(1, state[k] + d);
@@ -210,6 +251,209 @@ document.getElementById("go").addEventListener("click", () => {
 });
 
 render();
+
+/* =====================================================
+   Aeon's End
+   ===================================================== */
+// ---- AE DATA START ----
+// Noms en anglais (source : Aeon's End Wiki). Format des cartes : [nom, coût en éther].
+const AE_BOXES = [
+  {
+    id: "we", name: "Guerre Éternelle", standalone: true,
+    nemeses: ["Sorcière du Portail", "Couronne Creuse", "Démon des Voiles", "Titan de l'Ombre"],
+    mages: ["Dezmodia", "Garu", "Gex", "Mazahaedron", "Mist", "Quilius", "Ulgimor", "Yan Magda"],
+    gems: [["Pierre de sang", 6], ["Minerai de la Brèche", 4], ["diamant inquiétant", 3], ["Lingot erratique", 5],
+           ["Magnétite congelée", 3], ["Bouquet de scories", 4], ["Verre pyroclastique", 3]],
+    relics: [["Boussole de cairn", 4], ["Parchemin du conclave", 3], ["Attrapeur de démons", 3],
+             ["Totem de mage", 2], ["Fétiche primordial", 4], ["Gantelet de vorticité", 6]],
+    spells: [["Aurore", 5], ["Carbonisation", 4], ["Flèche céleste", 5], ["Conjuration des oubliés", 6],
+             ["Champ de convection", 5], ["Crystallisation", 8], ["Equilibre", 7], ["Torrent ardent", 5],
+             ["Eclair déchirant", 4], ["Mèche", 4], ["Forge Nova", 6], ["Afflux pyrotechnique", 4],
+             ["Retour à la poussière", 7], ["Familier imaginaire", 3]]
+  },
+  {
+    id: "void", name: "Le Vide", standalone: false,
+    nemeses: ["Chevalier des entraves", "Demoiselle des épines"],
+    mages: ["Moineau", "Xaxos, Héraut du vide"],
+    gems: [["Scarabée fossilisé", 3]],
+    relics: [["Clé dimensionnelle", 8], ["Cachet de l'éternité", 3]],
+    spells: [["Embrasement", 3], ["Fulminer", 5], ["Feu intérieur", 2], ["Resonance", 6], ["flèche thermique", 4]]
+  }
+  // Pour ajouter une boîte : copier un bloc ci-dessus avec ses listes.
+  // standalone: true = boîte de base jouable seule ; false (ou absent) = extension.
+];
+
+// Combien de cartes proposer / combien les joueurs en choisissent.
+const MARKET = {
+  gems:   { show: 4, pick: 3 },
+  relics: { show: 3, pick: 2 },
+  spells: { show: 4, pick: 4 }
+};
+const MAX_COST_CHEAP_GEM = 3;   // au moins une gemme proposée avec un coût <= 3
+const EXTRA_MAGES = 2;          // on propose (joueurs + 2) mages
+
+// Règles propres à certains némésis
+const NEMESIS_RULES = {
+  "Maiden of Thorns": {
+    minDistinctCosts: 5,
+    note: "Maiden of Thorns : le marché final doit avoir au moins 5 coûts différents. Au setup, détruire 2 cartes dans chaque pile de gemmes."
+  }
+};
+// ---- AE DATA END ----
+
+// ---- AE LOGIC START ----
+function sample(arr, k) { return shuffle(arr).slice(0, k); }
+
+function combos(arr, k) {
+  if (k === 0) return [[]];
+  if (arr.length < k) return [];
+  const [h, ...t] = arr;
+  return combos(t, k - 1).map(c => [h, ...c]).concat(combos(t, k));
+}
+
+// Existe-t-il un choix (3 gemmes, 2 reliques, 4 sorts parmi les cartes proposées)
+// qui donne au moins `min` coûts différents dans le marché ?
+function canReachDistinctCosts(gems, relics, spells, min) {
+  for (const g of combos(gems, MARKET.gems.pick))
+    for (const r of combos(relics, MARKET.relics.pick))
+      for (const s of combos(spells, MARKET.spells.pick)) {
+        const costs = new Set([...g, ...r, ...s].map(c => c[1]));
+        if (costs.size >= min) return true;
+      }
+  return false;
+}
+
+function drawGems(gems) {
+  const cheap = gems.filter(g => g[1] <= MAX_COST_CHEAP_GEM);
+  if (!cheap.length) return sample(gems, MARKET.gems.show);
+  const first = sample(cheap, 1)[0];
+  const rest = sample(gems.filter(g => g !== first), MARKET.gems.show - 1);
+  return shuffle([first, ...rest]);
+}
+
+function drawMarket(p, nemesis) {
+  const rule = NEMESIS_RULES[nemesis];
+  let last = null;
+  for (let i = 0; i < 1000; i++) {
+    const gems = drawGems(p.gems);
+    const relics = sample(p.relics, MARKET.relics.show);
+    const spells = sample(p.spells, MARKET.spells.show);
+    last = { gems, relics, spells };
+    if (!rule || canReachDistinctCosts(gems, relics, spells, rule.minDistinctCosts)) {
+      return { ...last, ok: true };
+    }
+  }
+  return { ...last, ok: false };
+}
+
+function buildPool(activeIds) {
+  const p = { nemeses: [], mages: [], gems: [], relics: [], spells: [] };
+  for (const b of AE_BOXES) {
+    if (!activeIds[b.id]) continue;
+    for (const k of Object.keys(p)) p[k] = p[k].concat(b[k]);
+  }
+  return p;
+}
+
+// Renvoie { error } ou { nemesis, mages, market, soloMages }
+function drawAE(players, solo, activeIds) {
+  const p = buildPool(activeIds);
+  const soloMages = solo ? (Math.random() < 0.5 ? 1 : 2) : null;
+  const nMages = (solo ? soloMages : players) + EXTRA_MAGES;
+  const errors = [];
+  const hasBase = AE_BOXES.some(b => b.standalone && activeIds[b.id]);
+  if (!AE_BOXES.some(b => activeIds[b.id])) errors.push("Aucune boîte sélectionnée.");
+  else if (!hasBase) errors.push("Il faut cocher au moins une boîte de base (" +
+    AE_BOXES.filter(b => b.standalone).map(b => b.name).join(", ") + ").");
+  else {
+    if (p.mages.length < nMages) errors.push(`Il faut ${nMages} mages, mais le tirage n'en contient que ${p.mages.length}.`);
+    if (p.gems.length < MARKET.gems.show) errors.push(`Il faut ${MARKET.gems.show} gemmes, mais le tirage n'en contient que ${p.gems.length}.`);
+    if (p.relics.length < MARKET.relics.show) errors.push(`Il faut ${MARKET.relics.show} reliques, mais le tirage n'en contient que ${p.relics.length}.`);
+    if (p.spells.length < MARKET.spells.show) errors.push(`Il faut ${MARKET.spells.show} sorts, mais le tirage n'en contient que ${p.spells.length}.`);
+  }
+  if (errors.length) return { error: errors };
+  const nemesis = sample(p.nemeses, 1)[0];
+  return {
+    nemesis,
+    mages: sample(p.mages, nMages),
+    market: drawMarket(p, nemesis),
+    soloMages
+  };
+}
+// ---- AE LOGIC END ----
+
+const aeState = { players: 2, boxes: {} };
+{
+  const s = load("ae-state-v1", {});
+  if (Number.isInteger(s.players) && s.players >= 1) aeState.players = s.players;
+  if (s.boxes && typeof s.boxes === "object") aeState.boxes = s.boxes;
+  else for (const b of AE_BOXES) aeState.boxes[b.id] = true;
+  if (typeof s.solo === "boolean") aeState.solo = s.solo;
+}
+aeState.solo = !!aeState.solo;
+for (const b of AE_BOXES) if (!(b.id in aeState.boxes)) aeState.boxes[b.id] = true;
+
+const aeBoxesEl = document.getElementById("ae-boxes");
+function addCheck(parent, label, checked, onChange) {
+  const l = document.createElement("label");
+  l.className = "ext";
+  const cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = checked;
+  cb.addEventListener("change", () => onChange(cb.checked));
+  const sp = document.createElement("span");
+  sp.textContent = label;
+  l.append(cb, sp);
+  parent.appendChild(l);
+}
+addCheck(aeBoxesEl, "Mode solo", aeState.solo, v => { aeState.solo = v; aeRender(); });
+AE_BOXES.forEach(b => addCheck(aeBoxesEl, b.name, !!aeState.boxes[b.id], v => { aeState.boxes[b.id] = v; aeRender(); }));
+
+function aeEffectivePlayers() { return aeState.solo ? 1 : aeState.players; }
+
+function aeRender() {
+  document.getElementById("ae-players").textContent = aeEffectivePlayers();
+  document.getElementById("ae-players-row").classList.toggle("hidden", aeState.solo);
+  const p = buildPool(aeState.boxes);
+  document.getElementById("ae-go").textContent =
+    `Tirer au sort (${p.nemeses.length} némésis, ${p.mages.length} mages)`;
+  save("ae-state-v1", aeState);
+}
+document.getElementById("ae-minus").addEventListener("click", () => { aeState.players = Math.max(1, aeState.players - 1); aeRender(); });
+document.getElementById("ae-plus").addEventListener("click", () => { aeState.players = Math.min(4, aeState.players + 1); aeRender(); });
+
+function listCards(cards) {
+  const sorted = [...cards].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+  return `<ul>` + sorted.map(c => `<li>${esc(c[0])} <span class="cost">(${c[1]})</span></li>`).join("") + `</ul>`;
+}
+
+document.getElementById("ae-go").addEventListener("click", () => {
+  const out = document.getElementById("ae-result");
+  const players = aeEffectivePlayers();
+  const r = drawAE(players, aeState.solo, aeState.boxes);
+  if (r.error) {
+    out.innerHTML = `<div class="card err">${r.error.map(esc).join("<br>")}</div>`;
+    return;
+  }
+  const rule = NEMESIS_RULES[r.nemesis];
+  let html = `<div class="card"><h2>Némésis</h2><ul><li>${esc(r.nemesis)}</li></ul>`;
+  if (rule) html += `<p class="note" style="margin-top:6px">${esc(rule.note)}</p>`;
+  if (rule && !r.market.ok) html += `<p class="err" style="margin:6px 0 0">Aucun marché valide trouvé : relance le tirage.</p>`;
+  html += `</div>`;
+
+  html += `<div class="card"><h2>Mages — ${r.soloMages ? "en choisir " + r.soloMages : "un par joueur"}, parmi ces ${r.mages.length}</h2><ul>` +
+    r.mages.map(m => `<li>${esc(m)}</li>`).join("") + `</ul>`;
+  if (r.soloMages) html += `<p class="note" style="margin-top:6px">Solo : jouer avec ${r.soloMages} mage${r.soloMages > 1 ? "s" : ""}.</p>`;
+  html += `</div>`;
+
+  html += `<div class="card"><h2>Gemmes — en choisir ${MARKET.gems.pick}</h2>${listCards(r.market.gems)}</div>`;
+  html += `<div class="card"><h2>Reliques — en choisir ${MARKET.relics.pick}</h2>${listCards(r.market.relics)}</div>`;
+  html += `<div class="card"><h2>Sorts — en choisir ${MARKET.spells.pick}</h2>${listCards(r.market.spells)}</div>`;
+  out.innerHTML = html;
+});
+
+aeRender();
+showTab(load("rz-tab", "odv"));
 </script>
 </body>
 </html>
