@@ -42,6 +42,8 @@
   .checks { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
   .checks:empty { display: none; }
   .ext { display: flex; align-items: center; gap: 12px; padding: 5px 0; font-size: 1rem; cursor: pointer; }
+  .ext .base { font-weight: 700; }
+  .ext .plus { font-style: italic; color: var(--muted); margin-left: 4px; }
   .ext input { width: 24px; height: 24px; accent-color: var(--accent); flex-shrink: 0; }
   .go {
     width: 100%; padding: 13px; font-size: 1.05rem; font-weight: 600;
@@ -291,6 +293,10 @@ EXTENSIONS.forEach(e => {
   cb.addEventListener("change", () => { state.ext[e.id] = cb.checked; render(); });
   const span = document.createElement("span");
   span.textContent = e.name;
+  const plus = document.createElement("em");
+  plus.className = "plus";
+  plus.textContent = "(+)";
+  span.append(plus);
   label.append(cb, span);
   extBox.appendChild(label);
 });
@@ -507,7 +513,8 @@ aeState.solo = !!aeState.solo;
 for (const b of AE_BOXES) if (!(b.id in aeState.boxes)) aeState.boxes[b.id] = true;
 
 const aeBoxesEl = document.getElementById("ae-boxes");
-function addCheck(parent, label, checked, onChange) {
+// kind : "base" (gras), "ext" (normal + (+) en italique), sinon texte simple.
+function addCheck(parent, label, checked, onChange, kind) {
   const l = document.createElement("label");
   l.className = "ext";
   const cb = document.createElement("input");
@@ -516,11 +523,19 @@ function addCheck(parent, label, checked, onChange) {
   cb.addEventListener("change", () => onChange(cb.checked));
   const sp = document.createElement("span");
   sp.textContent = label;
+  if (kind === "base") sp.classList.add("base");
+  if (kind === "ext") {
+    const plus = document.createElement("em");
+    plus.className = "plus";
+    plus.textContent = "(+)";
+    sp.append(plus);
+  }
   l.append(cb, sp);
   parent.appendChild(l);
 }
 addCheck(aeBoxesEl, "Mode solo", aeState.solo, v => { aeState.solo = v; aeRender(); });
-AE_BOXES.forEach(b => addCheck(aeBoxesEl, b.name, !!aeState.boxes[b.id], v => { aeState.boxes[b.id] = v; aeRender(); }));
+AE_BOXES.forEach(b => addCheck(aeBoxesEl, b.name, !!aeState.boxes[b.id], v => { aeState.boxes[b.id] = v; aeRender(); },
+  b.standalone ? "base" : "ext"));
 
 // Steppers « en plus » (générés depuis AE_EXTRA_FIELDS)
 const aeExtrasEl = document.getElementById("ae-extras-rows");
