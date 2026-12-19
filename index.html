@@ -60,6 +60,14 @@
     width: 100%; padding: 9px 12px; margin-bottom: 10px; font: inherit; font-size: .95rem;
     background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
   }
+  .sel {
+    font: inherit; font-size: .95rem; padding: 6px 8px; max-width: 60%;
+    background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  }
+  table.setup { width: 100%; border-collapse: collapse; }
+  table.setup th { color: var(--muted); font-weight: 600; font-size: .85rem; text-align: center; padding: 2px 4px; }
+  table.setup td { text-align: center; padding: 4px; font-size: 1.1rem; font-weight: 600; border-top: 1px solid var(--border); }
+  table.setup th:first-child, table.setup td:first-child { text-align: left; font-weight: 400; }
   details.more { border-top: 1px solid var(--border); margin-top: 4px; padding: 6px 0 2px; }
   details.more summary { cursor: pointer; font-size: .9rem; color: var(--muted); }
   .copy {
@@ -121,6 +129,10 @@
           <button id="ae-plus" aria-label="Plus de joueurs">+</button>
         </div>
       </div>
+      <div class="row">
+        <label for="ae-treasure">Trésors</label>
+        <select id="ae-treasure" class="sel"></select>
+      </div>
       <div id="ae-boxes" class="checks" style="border-top:0;margin-top:0;padding-top:0"></div>
       <details class="more">
         <summary id="ae-extras-sum">Propositions en plus</summary>
@@ -133,7 +145,14 @@
   </section>
 </main>
 
+<script src="odv-data.js"></script>
+<script src="aeon-data.js"></script>
 <script>
+if (typeof BASE === "undefined" || typeof EXTENSIONS === "undefined" || typeof AE_BOXES === "undefined") {
+  document.body.insertAdjacentHTML("afterbegin",
+    '<p style="color:#c0392b;font-weight:600">Fichier de données introuvable : vérifie que odv-data.js et aeon-data.js sont à côté de index.html.</p>');
+  throw new Error("Fichiers de données manquants");
+}
 /* ---------- Utilitaires communs ---------- */
 function load(key, fallback) {
   try {
@@ -232,54 +251,6 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
 /* =====================================================
    OdV DBT
    ===================================================== */
-const BASE = {
-  heroes: [
-    "Chamane", "Barbare", "Pyromancien", "Chevalier", "Assassin",
-    "Aventurier", "Bardesse", "Brigand", "Briseur de hordes",
-    "Champion des illuminés", "Erudit", "Guérisseur", "Luminastra",
-    "Magicien", "Scelleur"
-  ],
-  bosses: [
-    "L'Eclat des abysses", "Le roi Uraïs", "La Grande Prêtresse",
-    "L'Âme du chasseur calciné", "Talman, l'apprenti de l'Ordre"
-  ]
-};
-
-// Pour ajouter une extension : copier un bloc { ... } ci-dessous, changer id, name et les listes.
-const EXTENSIONS = [
-  {
-    id: "ext1",
-    name: "1 : Les membres de l'Ordre",
-    heroes: ["Forgeur", "Chasseur de l'Ordre", "Prodige de l'Ordre", "Illusionniste", "Paladin", "Eclaireur"],
-    bosses: ["Le héro d'Ementys", "La réponse des dieux"]
-  },
-  {
-    id: "ext2",
-    name: "2 : Les arts interdits",
-    heroes: ["Guerrière Sylvom", "Imprégnée d'Ilhus", "Mage du sang", "Elu divin", "Roublarde", "Usurpatrice"],
-    bosses: ["La grande Envoûteuse", "L'Assimilé"]
-  },
-  {
-    id: "ext3",
-    name: "3 : Les Corrompus",
-    heroes: ["L'Exilée", "Mage renégat"],
-    bosses: ["Varok le corrompu"]
-  },
-  {
-    id: "ext6",
-    name: "6 : L'Arsenal",
-    heroes: ["Artificière", "L'Etranger"],
-    bosses: ["Le Profané"]
-  },
-  {
-    id: "ext8",
-    name: "8 : Conscription I",
-    heroes: ["Mage du temps", "Maîtresse des éléments", "Jumeaux imprégnés d'Ilhus"],
-    bosses: ["Moïra, Fileuse des augures"]
-  }
-  // , { id: "ext3", name: "Extension 3 : Les corrompus", heroes: [], bosses: [] }
-  // , { id: "ext4", name: "Extension 4 : Divine corruption", heroes: [], bosses: [] }
-];
 
 const state = { players: 2, choices: 3, bosses: 1, ext: {} };
 const saved = load("odv-state-v2", {});
@@ -365,43 +336,6 @@ render();
    Aeon's End
    ===================================================== */
 // ---- AE DATA START ----
-// Noms en anglais (source : Aeon's End Wiki). Format des cartes : [nom, coût en éther].
-const AE_BOXES = [
-  {
-    id: "we", name: "Guerre Éternelle", standalone: true,
-    nemeses: ["Sorcière du Portail", "Couronne Creuse", "Démon des Voiles", "Titan de l'Ombre"],
-    mages: ["Dezmodia (gamine)", "Garu", "Gex", "Mazahaedron", "Mist", "Quilius", "Ulgimor", "Yan Magda"],
-    gems: [["Pierre de sang", 6], ["Minerai de la Brèche", 4], ["Diamant inquiétant", 3], ["Lingot erratique", 5],
-           ["Magnétite congelée", 3], ["Bouquet de scories", 4], ["Verre pyroclastique", 3]],
-    relics: [["Boussole de cairn", 4], ["Parchemin du conclave", 3], ["Attrapeur de démons", 3],
-             ["Totem de mage", 2], ["Fétiche primordial", 4], ["Gantelet de vorticité", 6]],
-    spells: [["Aurore", 5], ["Carbonisation", 4], ["Flèche céleste", 5], ["Conjuration des oubliés", 6],
-             ["Champ de convection", 5], ["Crystallisation", 8], ["Equilibre", 7], ["Torrent ardent", 5],
-             ["Eclair déchirant", 4], ["Mèche", 4], ["Forge Nova", 6], ["Afflux pyrotechnique", 4],
-             ["Retour à la poussière", 7], ["Familier imaginaire", 3]]
-  },
-  {
-    id: "par", name: "Les Parias", standalone: true,
-    nemeses: ["Expérience 153", "Voleur de rêves", "Necrosbire", "Fontaine des Ames"],
-    mages: ["Qu", "Kel", "Ylia", "Z'hana vieille", "Taqren", "Thraxir", "Dezmodia (blanche)", "Arachnos"],
-    gems: [["Péridot en Fusion", 3], ["Spirale d'Ambre", 3], ["Phénixium Fossilisé", 4], ["Cyclite Oblongue", 4], ["Saphir Galvanisé", 4], 
-           ["Héliolite Intense", 5], ["Sazite de Duplication", 6], ["Pyrite Instable", 2]],
-    relics: [["Racive Carnivore", 3], ["Circuit de Reconstitution", 3], ["Altérateur de Destin", 4], ["Chaîne de Restitution", 4], ["Réflecteur de Transmutation", 5], ["Vortex Déséquilibré", 7], ["Dague de Faille", 3], ["Orbe des Profondeurs", 2]],
-    spells: [["Relai Arcanique", 8], ["Tornade de Lucidité", 6], ["Flèche Eclair", 5], ["Morsure Ingénieuse", 4], ["Confluence de Radiance", 5],
-             ["Combustion Enrichie", 4], ["Orage Jumelé", 3], ["Givre Renforcé", 2], ["Explosion Etourdissante", 8], ["Effusion de Flammes", 5],
-             ["Vivacité d'Esprit", 6], ["Afflux de Volonté", 5], ["Faille Instable", 5], ["Eclair Destructeur", 4]]
-  },
-  {
-    id: "void", name: "Le Vide", standalone: false,
-    nemeses: ["Chevalier des entraves", "Demoiselle des épines"],
-    mages: ["Moineau", "Xaxos, Héraut du vide"],
-    gems: [["Scarabée fossilisé", 3]],
-    relics: [["Clé dimensionnelle", 8], ["Cachet de l'éternité", 3]],
-    spells: [["Embrasement", 3], ["Fulminer", 5], ["Feu intérieur", 2], ["Resonance", 6], ["Flèche thermique", 4]]
-  }
-  // Pour ajouter une boîte : copier un bloc ci-dessus avec ses listes.
-  // standalone: true = boîte de base jouable seule ; false (ou absent) = extension.
-];
 
 // Combien de cartes proposer / combien les joueurs en choisissent.
 // Le nombre proposé = pick + « en plus » (réglable dans l'interface, valeurs par défaut ci-dessous).
@@ -419,13 +353,7 @@ const AE_EXTRA_FIELDS = [
   { k: "spells", label: "Sorts en plus",   def: 1, max: 6 }
 ];
 
-// Règles propres à certains némésis
-const NEMESIS_RULES = {
-  "Demoiselle des épines": {
-    minDistinctCosts: 5,
-    note: "Demoiselle des épines : le marché final doit avoir au moins 5 coûts différents. Au setup, détruire 2 cartes dans chaque pile de gemmes."
-  }
-};
+
 // ---- AE DATA END ----
 
 // ---- AE LOGIC START ----
@@ -519,15 +447,38 @@ function drawAE(players, solo, activeIds, extra) {
     soloMages
   };
 }
+
+// Mise en place du deck du némésis. Les améliorées remplacent des cartes de base
+// (jamais plus que le nombre de cartes de base du niveau, ce qui peut arriver en solo / à 2 joueurs).
+function nemesisSetup(players, level) {
+  const base = NEMESIS_BASE[Math.min(4, Math.max(1, players))];
+  const up = TREASURE_UPGRADES[level];
+  let clamped = false;
+  const tiers = base.map((total, i) => {
+    const upgraded = Math.min(up[i], total);
+    if (upgraded < up[i]) clamped = true;
+    return { upgraded, basic: total - upgraded };
+  });
+  return { tiers, clamped };
+}
+
+// Seed Aeon's End : « BASE-N » où N (0 à 3) est le niveau de trésors. Sans « -N », le niveau
+// vient du sélecteur (ou du tirage). La partie BASE seule pilote tous les autres tirages.
+function parseSeed(raw) {
+  const v = raw.trim().toUpperCase();
+  const m = v.match(/^(.*)-([0-3])$/);
+  return { base: m ? m[1] : v, level: m ? Number(m[2]) : null };
+}
 // ---- AE LOGIC END ----
 
-const aeState = { players: 2, boxes: {}, extra: {} };
+const aeState = { players: 2, boxes: {}, extra: {}, treasure: "rand" };
 {
   const s = load("ae-state-v1", {});
   if (Number.isInteger(s.players) && s.players >= 1) aeState.players = s.players;
   if (s.boxes && typeof s.boxes === "object") aeState.boxes = s.boxes;
   else for (const b of AE_BOXES) aeState.boxes[b.id] = true;
   if (typeof s.solo === "boolean") aeState.solo = s.solo;
+  if (["rand", "0", "1", "2", "3"].includes(s.treasure)) aeState.treasure = s.treasure;
   for (const f of AE_EXTRA_FIELDS) {
     const v = s.extra && s.extra[f.k];
     aeState.extra[f.k] = (Number.isInteger(v) && v >= 0 && v <= f.max) ? v : f.def;
@@ -585,6 +536,16 @@ AE_EXTRA_FIELDS.forEach(f => {
   aeExtrasEl.appendChild(row);
 });
 
+const aeTreasureEl = document.getElementById("ae-treasure");
+[["rand", "Aléatoire"], ...TREASURE_LABELS.map((t, i) => [String(i), t])].forEach(([v, t]) => {
+  const o = document.createElement("option");
+  o.value = v;
+  o.textContent = t;
+  aeTreasureEl.appendChild(o);
+});
+aeTreasureEl.value = aeState.treasure;
+aeTreasureEl.addEventListener("change", () => { aeState.treasure = aeTreasureEl.value; aeRender(); });
+
 function aeEffectivePlayers() { return aeState.solo ? 1 : aeState.players; }
 
 function aeRender() {
@@ -609,14 +570,18 @@ function listCards(cards) {
 
 document.getElementById("ae-go").addEventListener("click", () => {
   const out = document.getElementById("ae-result");
-  const seed = resolveSeed(document.getElementById("ae-seed"));
-  seedRng(seed);
+  const parsed = parseSeed(document.getElementById("ae-seed").value);
+  const base = parsed.base || newSeed();
+  seedRng(base);
   const players = aeEffectivePlayers();
   const r = drawAE(players, aeState.solo, aeState.boxes, aeState.extra);
   if (r.error) {
     out.innerHTML = `<div class="card err">${r.error.map(esc).join("<br>")}</div>`;
     return;
   }
+  const level = parsed.level !== null ? parsed.level
+    : aeState.treasure === "rand" ? Math.floor(rng() * TREASURE_LABELS.length) : Number(aeState.treasure);
+  const seed = base + "-" + level;
   const rule = NEMESIS_RULES[r.nemesis];
   let html = seedNote(seed) + `<div class="card"><h2>Némésis</h2><ul><li>${esc(r.nemesis)}</li></ul>`;
   if (rule) html += `<p class="note" style="margin-top:6px">${esc(rule.note)}</p>`;
@@ -631,6 +596,12 @@ document.getElementById("ae-go").addEventListener("click", () => {
   html += `<div class="card"><h2>Gemmes — en choisir ${MARKET.gems.pick} parmi ${r.market.gems.length}</h2>${listCards(r.market.gems)}</div>`;
   html += `<div class="card"><h2>Reliques — en choisir ${MARKET.relics.pick} parmi ${r.market.relics.length}</h2>${listCards(r.market.relics)}</div>`;
   html += `<div class="card"><h2>Sorts — en choisir ${MARKET.spells.pick} parmi ${r.market.spells.length}</h2>${listCards(r.market.spells)}</div>`;
+  // Mise en place : suit le nombre de mages joués (en solo : 1 ou 2 mages).
+  const setup = nemesisSetup(r.soloMages || players, level);
+  html += `<div class="card"><h2>Mise en place — ${esc(TREASURE_LABELS[level])}${level === 0 ? " (sans trésors)" : ""}</h2>` +
+    `<table class="setup"><tr><th>Deck du némésis</th><th>Base</th><th>Améliorées</th></tr>` +
+    setup.tiers.map((t, i) => `<tr><td>Niveau ${i + 1}</td><td>${t.basic}</td><td>${t.upgraded}</td></tr>`).join("") +
+    `</table></div>`;
   out.innerHTML = html;
 });
 
