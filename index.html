@@ -111,6 +111,14 @@
           <button data-k="bosses" data-d="1" aria-label="Plus de boss">+</button>
         </div>
       </div>
+      <div class="row hidden" id="fam-row">
+        <label>Choix de familiers / joueur</label>
+        <div class="stepper">
+          <button data-k="famChoices" data-d="-1" aria-label="Moins de familiers">−</button>
+          <span id="famChoices">2</span>
+          <button data-k="famChoices" data-d="1" aria-label="Plus de familiers">+</button>
+        </div>
+      </div>
       <div id="extensions" class="checks"></div>
     </div>
     <input class="seed" id="odv-seed" type="text" placeholder="Seed (vide = aléatoire)" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
@@ -252,28 +260,31 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
    OdV DBT
    ===================================================== */
 
-const state = { players: 2, choices: 3, bosses: 1, ext: {} };
+const state = { players: 2, choices: 3, bosses: 1, famChoices: 2, ext: {} };
 const saved = load("odv-state-v2", {});
-for (const k of ["players", "choices", "bosses"]) {
+for (const k of ["players", "choices", "bosses", "famChoices"]) {
   if (Number.isInteger(saved[k]) && saved[k] >= 1) state[k] = saved[k];
 }
 if (saved.ext && typeof saved.ext === "object") state.ext = saved.ext;
 
 function pool() {
-  let heroes = [...BASE.heroes], bosses = [...BASE.bosses];
+  let heroes = [...(BASE.heroes || [])], bosses = [...(BASE.bosses || [])], familiars = [...(BASE.familiars || [])];
   for (const e of EXTENSIONS) {
     if (state.ext[e.id]) {
-      heroes = heroes.concat(e.heroes);
-      bosses = bosses.concat(e.bosses);
+      heroes = heroes.concat(e.heroes || []);
+      bosses = bosses.concat(e.bosses || []);
+      familiars = familiars.concat(e.familiars || []);
     }
   }
-  return { heroes, bosses };
+  return { heroes, bosses, familiars };
 }
 
 function render() {
-  for (const k of ["players", "choices", "bosses"]) document.getElementById(k).textContent = state[k];
+  for (const k of ["players", "choices", "bosses", "famChoices"]) document.getElementById(k).textContent = state[k];
   const p = pool();
-  document.getElementById("go").textContent = `Tirer au sort (${p.heroes.length} héros, ${p.bosses.length} boss)`;
+  document.getElementById("fam-row").classList.toggle("hidden", !p.familiars.length);
+  document.getElementById("go").textContent =
+    `Tirer au sort (${p.heroes.length} héros, ${p.bosses.length} boss` + (p.familiars.length ? `, ${p.familiars.length} familiers` : "") + ")";
   save("odv-state-v2", state);
 }
 
@@ -309,11 +320,14 @@ document.getElementById("go").addEventListener("click", () => {
   const p = pool();
   const heroes = shuffle(p.heroes);
   const bosses = shuffle(p.bosses);
+  const familiars = shuffle(p.familiars);   // tiré après les héros et boss : ne change pas leurs tirages
   const out = document.getElementById("result");
   const needed = state.players * state.choices;
+  const neededFam = familiars.length ? state.players * state.famChoices : 0;
   const errors = [];
   if (needed > heroes.length) errors.push(`Il faut ${needed} héros, mais le tirage n'en contient que ${heroes.length}.`);
   if (state.bosses > bosses.length) errors.push(`Il faut ${state.bosses} boss, mais le tirage n'en contient que ${bosses.length}.`);
+  if (neededFam > familiars.length) errors.push(`Il faut ${neededFam} familiers, mais le tirage n'en contient que ${familiars.length}.`);
   if (errors.length) {
     out.innerHTML = `<div class="card err">${errors.map(esc).join("<br>")}</div>`;
     return;
@@ -325,7 +339,12 @@ document.getElementById("go").addEventListener("click", () => {
   for (let i = 0; i < state.players; i++) {
     const slice = heroes.slice(i * state.choices, (i + 1) * state.choices);
     html += `<div class="card"><h2>Héros possibles pour joueur ${i + 1}</h2><ul>` +
-      slice.map(h => `<li>${esc(h)}</li>`).join("") + `</ul></div>`;
+      slice.map(h => `<li>${esc(h)}</li>`).join("") + `</ul>`;
+    if (familiars.length) {
+      const fam = familiars.slice(i * state.famChoices, (i + 1) * state.famChoices);
+      html += `<h2 style="margin-top:10px">Familiers possibles</h2><ul>` + fam.map(f => `<li>${esc(f)}</li>`).join("") + `</ul>`;
+    }
+    html += `</div>`;
   }
   out.innerHTML = html;
 });

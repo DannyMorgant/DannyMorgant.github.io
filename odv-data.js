@@ -54,6 +54,13 @@ const EXTENSIONS = [
     name: "8 : Conscription I",
     heroes: ["Mage du temps", "Maîtresse des éléments", "Jumeaux imprégnés d'Ilhus"],
     bosses: ["Moïra, Fileuse des augures"]
+  },
+  {
+    id: "ex9",
+    name: "9 : Liens sauvages",
+    heroes: ["La Dompteuse"],
+    bosses: [],
+    familiars: ["Meute", "Caustrel", "Grisard", "Grizzly", "Mandragore", "Squelette", "Scalel", "Pelagor", "Nibble"]
   }
   // , { id: "ext3", name: "Extension 3 : Les corrompus", heroes: [], bosses: [] }
   // , { id: "ext4", name: "Extension 4 : Divine corruption", heroes: [], bosses: [] }
